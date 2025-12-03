@@ -1,0 +1,6 @@
+com\asset\AssetManagement\service\AssetServiceImplTest.class
+com\asset\AssetManagement\exception\GlobalExceptionHandlerTest.class
+com\asset\AssetManagement\AssetManagementApplicationTests.class
+com\asset\AssetManagement\controller\AssetControllerTest.class
+com\asset\AssetManagement\repository\AssetRepositoryTest.class
+com\asset\AssetManagement\util\ValidatorUtilTest.class

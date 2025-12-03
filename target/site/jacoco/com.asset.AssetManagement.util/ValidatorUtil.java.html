@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ValidatorUtil.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">AssetManagement</a> &gt; <a href="index.source.html" class="el_package">com.asset.AssetManagement.util</a> &gt; <span class="el_source">ValidatorUtil.java</span></div><h1>ValidatorUtil.java</h1><pre class="source lang-java linenums">package com.asset.AssetManagement.util;
+
+import com.asset.AssetManagement.entity.Asset;
+import com.asset.AssetManagement.exception.DuplicateAssetException;
+import com.asset.AssetManagement.exception.InvalidAssetDateException;
+import com.asset.AssetManagement.exception.ResourceNotFoundException;
+import com.asset.AssetManagement.repository.AssetRepository;
+import com.asset.AssetManagement.repository.EmployeeRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+import java.util.function.Consumer;
+
+@Component
+public class ValidatorUtil {
+
+    private static EmployeeRepository employeeRepository;
+    private static AssetRepository assetRepository;
+
+    @Autowired
+<span class="fc" id="L22">    public ValidatorUtil(EmployeeRepository empRepo, AssetRepository assetRepo) {</span>
+<span class="fc" id="L23">        ValidatorUtil.employeeRepository = empRepo;</span>
+<span class="fc" id="L24">        ValidatorUtil.assetRepository = assetRepo;</span>
+<span class="fc" id="L25">    }</span>
+
+    public static void validateAssetId(Long id) {
+<span class="fc bfc" id="L28" title="All 2 branches covered.">        if (!assetRepository.existsById(id)) {</span>
+<span class="fc" id="L29">            throw new ResourceNotFoundException(&quot;Asset ID not found: &quot; + id);</span>
+        }
+<span class="fc" id="L31">    }</span>
+
+    public static void validateEmployeeId(Long id) {
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        if (!employeeRepository.existsById(id)) {</span>
+<span class="fc" id="L35">            throw new ResourceNotFoundException(&quot;Employee ID not found: &quot; + id);</span>
+        }
+<span class="fc" id="L37">    }</span>
+
+    public static void validateDuplicateSerial(String serialName, Long currentAssetId) {
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        if (serialName != null) {</span>
+<span class="fc" id="L41">            boolean isDuplicate = assetRepository.existsBySerialName(serialName);</span>
+
+<span class="fc bfc" id="L43" title="All 2 branches covered.">            if (isDuplicate) {</span>
+<span class="fc" id="L44">                Asset current = assetRepository.findById(currentAssetId).orElse(null);</span>
+
+<span class="pc bpc" id="L46" title="1 of 4 branches missed.">                if (current != null &amp;&amp; !serialName.equals(current.getSerialName())) {</span>
+<span class="fc" id="L47">                    throw new DuplicateAssetException(&quot;Serial number already exists: &quot; + serialName);</span>
+                }
+            }
+        }
+<span class="fc" id="L51">    }</span>
+
+    public static void validateDate(LocalDate purchaseDate, LocalDate expireDate, LocalDate manufactureDate) {
+<span class="pc bpc" id="L54" title="2 of 4 branches missed.">        if (purchaseDate != null &amp;&amp; expireDate != null) {</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">            if (expireDate.isBefore(purchaseDate)) {</span>
+<span class="fc" id="L56">                throw new InvalidAssetDateException(&quot;Expiry date cannot be before purchase date&quot;);</span>
+            }
+        }
+<span class="pc bpc" id="L59" title="1 of 4 branches missed.">        if (purchaseDate != null &amp;&amp; purchaseDate.isAfter(LocalDate.now())) {</span>
+<span class="fc" id="L60">            throw new InvalidAssetDateException(&quot;Purchase date cannot be in future&quot;);</span>
+        }
+<span class="pc bpc" id="L62" title="1 of 4 branches missed.">        if (manufactureDate != null &amp;&amp; manufactureDate.isAfter(LocalDate.now())) {</span>
+<span class="fc" id="L63">            throw new InvalidAssetDateException(&quot;Manufacture date cannot be in future&quot;);</span>
+        }
+<span class="fc" id="L65">    }</span>
+
+    public static void serialValid(String serialNumber) {
+<span class="fc bfc" id="L68" title="All 2 branches covered.">        if (assetRepository.existsBySerialName(serialNumber)) {</span>
+<span class="fc" id="L69">            throw new DuplicateAssetException(&quot;This serial number asset is already exist&quot;);</span>
+        }
+<span class="fc" id="L71">    }</span>
+
+    public static boolean isValue(String str) {
+<span class="fc bfc" id="L74" title="All 4 branches covered.">        return str != null &amp;&amp; !str.trim().isEmpty();</span>
+    }
+
+    public static &lt;T&gt; void updateIfPresent(T value, Consumer&lt;T&gt; set) {
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        if (value != null) set.accept(value);</span>
+<span class="fc" id="L79">    }</span>
+
+    public static void updateIfValid(String value, Consumer&lt;String&gt; setter) {
+<span class="pc bpc" id="L82" title="1 of 4 branches missed.">        if (value != null &amp;&amp; !value.trim().isEmpty()) {</span>
+<span class="fc" id="L83">            setter.accept(value);</span>
+        }
+<span class="fc" id="L85">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
